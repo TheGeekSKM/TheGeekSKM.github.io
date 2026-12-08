@@ -218,6 +218,10 @@ const jobs = await Promise.all(
   .hero__button {
     font-size: var(--size-sm);
   }
+  /* odd button count: let the last one span the 2-column mobile grid */
+  .hero__button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   @media (min-width: 475px) {
     .hero { gap: 1.5rem; }
     .hero__img { width: 6.5rem; height: 6.5rem; }

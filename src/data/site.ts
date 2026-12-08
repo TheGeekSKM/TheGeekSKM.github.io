@@ -27,7 +27,8 @@ export const site = {
     buttons: [
       { label: 'Github', href: 'https://github.com/TheGeekSKM' },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mangopudding/' },
-      { label: 'Resume', href: '/ResumeGameDevelopment_SaiMangipudi.pdf' },
+      { label: 'Resume', href: '/Resume_SaiMangipudi.pdf' },
+      { label: 'CV', href: '/CV_SaiMangipudi.pdf' },
       { label: 'Email', href: 'mailto:thegeekskm101@gmail.com' },
     ],
   },

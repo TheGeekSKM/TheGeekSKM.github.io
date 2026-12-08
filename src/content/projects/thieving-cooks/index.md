@@ -8,7 +8,7 @@ category: unity
 tags:
   - { label: Unity, kind: engine }
   - { label: Tactics RPG, kind: game }
-hook: A GBA-style tactics RPG where the dinner rush is a battle map, and every ingredient on the menu was looted from something that fought back.
+hook: A GBA-style tactics RPG where the dinner rush is a battle map.
 teaser: As **Lead & Solo Programmer + Tools Developer** on my MFA thesis team, I built the **turn-based combat state machine**, an **FE-style battle forecast**, a **Tetris-grid inventory**, and a **12-tool Unity "Studio"** that lets designers ship content without touching code.
 role: Lead Programmer / Tools Developer
 timeframe: Jul 2026 – Present

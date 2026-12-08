@@ -8,7 +8,7 @@ category: engine
 tags:
   - { label: C# / .NET 10, kind: tool }
   - { label: MMO / MUD, kind: game }
-hook: A dark-fantasy MMORPG you play entirely with Vim keys, where your inventory is a $PATH.
+hook: A dark-fantasy MMORPG you play entirely with Vim keys.
 teaser: I solo-built the **deterministic C# simulation**, the reusable **VimEngine** terminal-game engine, a **Node/TypeScript SSH + browser gateway**, a **Roslyn hot-reloaded component system**, and an **MCP server** so AI agents can author content under validation and rollback.
 role: Solo Developer (Design, Engine, Networking, Tools)
 timeframe: Nov 2026 – Present (v2.1.0)

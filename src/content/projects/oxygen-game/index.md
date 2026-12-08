@@ -8,7 +8,7 @@ category: tabletop
 tags:
   - { label: "Board Game", kind: engine }
   - { label: "Social Experiment", kind: tabletop }
-hook: "Trapped in space and with almost no oxygen left to return to your ship, you and your crew can either engage in the most dangerous example of altruism or self-centered survival! The choice is yours...but can you live with it..."
+hook: "Trapped in space and with almost no oxygen left! Do you save yourself or save everyone?"
 teaser: "A game I developed as a **Psychological Test**. There is no PVP, but every player holds oxygen they can spend to save themselves or someone else."
 role: "Game Designer"
 timeframe: "—"

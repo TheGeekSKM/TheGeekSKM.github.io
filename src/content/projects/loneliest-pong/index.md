@@ -8,7 +8,7 @@ category: vr
 tags:
   - { label: "Unity", kind: engine }
   - { label: "VR", kind: vr }
-hook: "The only game where you spend the entire game playing with yourself, by yourself. Bask in your utter loneliness and solitude with this game of ping pong."
+hook: The only game where you spend the entire game playing with yourself, by yourself
 teaser: "My first foray into **Virtual Reality**. I built a **custom physics-based character controller** and duplicated it as the second player: a mirror of the first."
 role: "VR Programmer"
 timeframe: "—"

@@ -8,7 +8,7 @@ category: unity
 tags:
   - { label: "Unity", kind: engine }
   - { label: "Twin Stick Shooter", kind: game }
-hook: "Fleeing a haunting past, terrifying creatures, and the encroaching darkness, you're recruited by a tavern keeper to safeguard his establishment. Will you defend the patrons and your employer, or meet your demise in their midst?"
+hook: "Protect a Tavern amidst a Zombie Uprising!"
 teaser: "The first game I developed by myself. I took it through every stage: **Pre-Production**, **Alpha**, **Beta** and **Content-Lock**, and learned to run a project (and pace it) on my own."
 role: "Solo Developer"
 timeframe: "—"

@@ -8,7 +8,7 @@ category: tool
 tags:
   - { label: GameMaker, kind: engine }
   - { label: Language Design, kind: tool }
-hook: Your character's abilities don't come from a skill tree. You write them, in a language that fits on one page.
+hook: You want abilities? You gotta write em!
 teaser: I designed and implemented **GameScript**, a tiny **custom programming language** that runs **inside a GameMaker game**. Players have to code their own abilities, and the language's **deliberate limits are the game design**.
 role: Language Designer & Programmer
 timeframe: '2025'

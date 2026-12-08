@@ -8,7 +8,7 @@ category: tool
 tags:
   - { label: Python, kind: tool }
   - { label: Narrative Puzzle, kind: game }
-hook: A woman is dead, the AGI is three chatbots in a trenchcoat, and the only honest witness is a door log. Open a terminal.
+hook: A woman is dead. To solve this case...you must face the Linux Terminal!
 teaser: I built a **virtual Linux filesystem engine** (multi-host SSH, permissions, `nano`, disk/JSON sync), a **spreadsheet-driven story pipeline** that compiles a story-bible `.xlsx` into the world, a **localhost intranet wiki server**, and an **automated solvability test suite** for the mystery.
 role: Solo Developer & Writer
 timeframe: Nov 2026 – Dec 2026 (v2.0.0)

@@ -1,0 +1,67 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer container section">
+  <p>Looking to collaborate or have a question?</p>
+  <ul class="footer__social">
+    {
+      site.socials.map((s) => (
+        <li>
+          <a
+            href={s.href}
+            aria-label={s.label}
+            {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+          >
+            <Icon name={s.icon} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="footer__copy">&copy; {year} Sai Mangipudi · Built with Astro · No generative AI was used for any art on this site.</p>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    color: var(--text-soft);
+  }
+  .footer__social {
+    display: flex;
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+  }
+  .footer__social a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--text-soft);
+    transition:
+      color var(--dur-fast) ease-in-out,
+      transform var(--dur-fast) ease-in-out;
+  }
+  .footer__social a:hover {
+    color: var(--accent-mango);
+    transform: scale(1.1);
+  }
+  .footer__social :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .footer__copy {
+    margin-top: 1rem;
+    font-size: var(--size-xs);
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+</style>

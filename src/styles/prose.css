@@ -1,0 +1,196 @@
+/* Long-form deep-dive typography. Applied to rendered Markdown inside .prose */
+.prose {
+  min-width: 0;
+  max-width: var(--prose-width);
+  overflow-wrap: break-word;
+  color: var(--text-soft);
+  font-size: var(--size-base);
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+.prose p,
+.prose li {
+  line-height: 1.7;
+}
+.prose__lede {
+  font-size: var(--size-lg);
+  color: var(--text-strong);
+  font-style: italic;
+}
+.prose__lede strong {
+  font-style: normal;
+}
+.prose h2 {
+  margin-top: 2.6em;
+  font-size: var(--size-3xl);
+  line-height: 1.05;
+  color: var(--text-strong);
+  letter-spacing: -0.03em;
+  font-weight: var(--weight-bold);
+  scroll-margin-top: 1.5rem;
+}
+.prose h2::after {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 4px;
+  border-radius: 2px;
+  margin-top: 0.5rem;
+  background: var(--accent-mango);
+}
+.prose h3 {
+  margin-top: 2em;
+  font-size: var(--size-xl);
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+}
+.prose h4 {
+  margin-top: 1.6em;
+  font-size: var(--size-base);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-mango);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose ul > li {
+  list-style: none;
+  position: relative;
+}
+.prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: -1.25em;
+  top: 0.3em;
+  width: 0.8em;
+  height: 1.05em;
+  background: url('/mango.png') center / contain no-repeat;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose a {
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  color: var(--accent-lime);
+}
+.prose blockquote {
+  border-left: 4px solid var(--accent-mango);
+  padding: 0.75rem 1.25rem;
+  background: var(--surface);
+  border-radius: 0 var(--radius-media) var(--radius-media) 0;
+  color: var(--text-strong);
+}
+.prose blockquote p {
+  line-height: 1.6;
+}
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.12em 0.4em;
+  border-radius: 5px;
+  background: var(--surface-raised);
+  color: var(--accent-mango);
+  overflow-wrap: anywhere;
+}
+:root[data-theme='light'] .prose :not(pre) > code {
+  color: #a16207;
+}
+.prose pre {
+  font-family: var(--font-mono);
+  font-size: var(--size-sm);
+  line-height: 1.6;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-media);
+  overflow-x: auto;
+  box-shadow: var(--shadow-media);
+  border: 1px solid var(--line);
+  max-width: 100%;
+}
+.prose pre code {
+  line-height: inherit;
+}
+.prose pre code * {
+  line-height: inherit;
+}
+/* Figures: Markdown images become full-width framed figures; the alt text doubles as the caption */
+.prose img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-media);
+  box-shadow: var(--shadow-media);
+  background: var(--surface-raised);
+}
+.prose p:has(> img:only-child) {
+  margin-block: 2rem 0;
+}
+.prose p:has(> img:only-child) + p > em:only-child {
+  display: block;
+  margin-top: -0.4rem;
+  font-size: var(--size-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--size-sm);
+  display: block;
+  overflow-x: auto;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.prose th {
+  color: var(--accent-mango);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: var(--size-xs);
+  letter-spacing: 0.06em;
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin-block: 2.5rem;
+}
+/* "Aha" callouts: a blockquote whose first line is **Aha:** */
+.prose blockquote:has(> p:first-child > strong:first-child) {
+  border-left-color: var(--accent-lime);
+}
+@media (min-width: 1024px) {
+  .prose {
+    font-size: var(--size-lg);
+  }
+  .prose h2 {
+    font-size: var(--size-4xl);
+  }
+}
+
+/* Inline clips added with `npm run media -- add` */
+.prose figure.clip {
+  margin: 2rem 0;
+}
+.prose figure.clip video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #000;
+}
+.prose figure.clip figcaption {
+  margin-top: 0.6rem;
+  font-size: var(--size-sm);
+  font-style: italic;
+  color: var(--text-muted);
+  text-align: center;
+}

@@ -1,0 +1,537 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { site, inlineMd } from '../data/site';
+import { sortProjects } from '../data/projects';
+import heroImg from '../assets/site/blankHead.png';
+import portrait from '../assets/site/profilePic4.png';
+
+const projects = sortProjects(await getCollection('projects', (p) => p.data.listed));
+const current = projects.filter((p) => p.data.section === 'current');
+const shipped = projects.filter((p) => p.data.section === 'shipped');
+const tools = projects.filter((p) => p.data.section === 'tools');
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'unreal', label: 'Unreal' },
+  { id: 'unity', label: 'Unity' },
+  { id: 'vr', label: 'VR' },
+  { id: 'tabletop', label: 'Tabletop' },
+].filter((f) => f.id === 'all' || shipped.some((p) => p.data.category === f.id || p.data.tags.some((t) => t.kind === f.id)));
+
+const jobs = await Promise.all(
+  (await getCollection('experience'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (job) => ({ job, Body: (await render(job)).Content })),
+);
+---
+
+<Base>
+  <!-- HERO ---------------------------------------------------------------->
+  <section class="hero container" id="hero">
+    <Image src={heroImg} alt="Sai Mangipudi" width={160} height={160} class="hero__img" loading="eager" />
+    <p class="hero__subtitle">{site.hero.greeting} <img class="mango-inline" src="/mango.png" alt="" width="15" height="19" /></p>
+    <h1 class="hero__title">
+      {site.hero.titleLines[0]}<br />{site.hero.titleLines[1]}
+    </h1>
+    {site.hero.paragraphs.map((p) => <p class="hero__description" set:html={inlineMd(p)} />)}
+    <div class="hero__buttons">
+      {
+        site.hero.buttons.map((b) => (
+          <a class="btn hero__button" href={b.href} {...(b.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>
+            {b.label}
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- CURRENT WORK -------------------------------------------------------->
+  <section class="projects container section" id="current" aria-labelledby="current-title">
+    <h2 class="section-title reveal" id="current-title">{site.sections.current.title}</h2>
+    <p class="section-lede" set:html={inlineMd(site.sections.current.lede)} />
+    <div class="grid grid--feature">
+      {current.map((p, i) => <ProjectCard project={p} variant={i === 0 ? 'feature' : 'default'} index={i} />)}
+    </div>
+  </section>
+
+  <!-- SHIPPED TITLES ------------------------------------------------------->
+  <section class="projects container section" id="previous" aria-labelledby="shipped-title">
+    <h2 class="section-title reveal" id="shipped-title">{site.sections.shipped.title}</h2>
+    <p class="section-lede" set:html={inlineMd(site.sections.shipped.lede.replace('{count}', String(shipped.length)))} />
+    <div class="chips" role="group" aria-label="Filter shipped titles" data-filter-group="shipped-grid">
+      {
+        filters.map((f, i) => (
+          <button type="button" class="chip" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="grid grid--three" id="shipped-grid">
+      {shipped.map((p, i) => <ProjectCard project={p} index={i} />)}
+    </div>
+  </section>
+
+  <!-- TOOLS & EXPERIMENTS -------------------------------------------------->
+  {
+    tools.length > 0 && (
+      <section class="projects container section" id="tools" aria-labelledby="tools-title">
+        <h2 class="section-title reveal" id="tools-title">
+          {site.sections.tools.title}
+        </h2>
+        <p class="section-lede">{site.sections.tools.lede}</p>
+        <div class="grid grid--three">
+          {tools.map((p, i) => (
+            <ProjectCard project={p} index={i} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- WORK ----------------------------------------------------------------->
+  <section class="work container section" id="work" aria-labelledby="work-title">
+    <h2 class="section-title reveal" id="work-title">Work Experience</h2>
+    <div class="work__list">
+      {
+        jobs.map(({ job, Body }, i) => (
+          <article class="work__card reveal" style={`--reveal-delay:${(i % 2) * 0.1}s`}>
+            <div class="work__left">
+              <h3 class="work__name">
+                {job.data.org} <span class="work__role">{job.data.title}</span>
+              </h3>
+              {job.data.image ? (
+                <div class="media-frame work__img" data-tilt>
+                  <Image src={job.data.image} alt={job.data.imageAlt ?? ''} widths={[320, 640]} sizes="(min-width: 1024px) 25rem, 20rem" class="blur-in" />
+                </div>
+              ) : (
+                <div class="work__img work__img--mono" aria-hidden="true">
+                  <span>{job.data.org.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(0, 4)}</span>
+                </div>
+              )}
+              <p class="work__date mono">
+                {job.data.start} – {job.data.end}
+                {job.data.kind === 'research' && <span class="work__badge">Research</span>}
+              </p>
+            </div>
+            <div class="work__description">
+              <Body />
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ABOUT ---------------------------------------------------------------->
+  <section class="about container section" id="about" aria-labelledby="about-title">
+    <div class="about__content">
+      <h2 class="section-title reveal" id="about-title">{site.about.title}</h2>
+      {site.about.paragraphs.map((p) => <p class="about__description" set:html={inlineMd(p)} />)}
+      <hr class="about__hr" />
+      <h3 class="about__subtitle">Technologies</h3>
+      <ul class="about__tech">
+        {
+          site.about.technologies.map(([k, v], i) => (
+            <li class="reveal" style={`--reveal-delay:${(i % 3) * 0.1}s`}>
+              <span class="about__tech-k">{k}</span> <b>({v})</b>
+            </li>
+          ))
+        }
+      </ul>
+      <hr class="about__hr" />
+      <h3 class="about__subtitle">Education</h3>
+      {
+        site.about.education.map((e) => (
+          <p class="about__description">
+            <b>{e.degree}</b>
+            <br />
+            <span class="about__edu-detail">{e.detail}</span>
+          </p>
+        ))
+      }
+      <p class="about__description"><b>Example Coursework:</b> {site.about.coursework}</p>
+    </div>
+    <div class="about__img media-frame" data-tilt>
+      <Image src={portrait} alt="Portrait of Sai Mangipudi" widths={[400, 600, 900]} sizes="(min-width: 1280px) 36rem, (min-width: 475px) 28.5rem, 100vw" class="blur-in" />
+    </div>
+  </section>
+
+  <!-- CONTACT -------------------------------------------------------------->
+  <section class="contact container section" id="contact" aria-labelledby="contact-title">
+    <h2 class="section-title reveal" id="contact-title">{site.contact.title}</h2>
+    <p class="section-lede">{site.contact.lede}</p>
+    <a href={`mailto:${site.email}`} class="btn contact__btn">Email Me</a>
+  </section>
+</Base>
+
+<style>
+  /* ---- Hero (values from hero.css) ---- */
+  .hero {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .hero__img {
+    border-radius: 50%;
+    width: 6rem;
+    height: 6rem;
+    transition:
+      transform var(--dur-base) ease-out,
+      box-shadow var(--dur-base) ease-out;
+  }
+  .hero__img:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px var(--accent-lime);
+  }
+  .hero__subtitle {
+    color: var(--text-muted);
+    font-size: var(--size-base);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-display);
+  }
+  .hero__title {
+    color: var(--text-soft);
+    font-size: var(--size-4xl);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-display);
+    font-weight: var(--weight-bold);
+  }
+  .hero__description {
+    max-width: 60ch;
+    font-size: var(--size-sm);
+    color: var(--text-body);
+  }
+  .hero__buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+    margin-top: 0.5rem;
+    width: min(100%, 22rem);
+  }
+  .hero__button {
+    font-size: var(--size-sm);
+  }
+  @media (min-width: 475px) {
+    .hero { gap: 1.5rem; }
+    .hero__img { width: 6.5rem; height: 6.5rem; }
+    .hero__subtitle { font-size: var(--size-xxl); }
+    .hero__title { font-size: var(--size-5xl); }
+    .hero__description { font-size: var(--size-base); }
+    .hero__button { font-size: var(--size-base); }
+  }
+  @media (min-width: 640px) {
+    .hero__buttons {
+      display: flex;
+      width: auto;
+      gap: 2em;
+    }
+  }
+  @media (min-width: 768px) {
+    .hero__title { font-size: var(--size-6xl); }
+  }
+  @media (min-width: 1024px) {
+    .hero__img { width: 8rem; height: 8rem; }
+    .hero__title { font-size: var(--size-7xl); }
+    .hero__description { font-size: var(--size-lg); }
+    .hero__button { font-size: var(--size-lg); }
+  }
+  @media (min-width: 1280px) {
+    .hero { gap: 2rem; }
+    .hero__img { width: 10rem; height: 10rem; }
+    .hero__description { font-size: var(--size-xl); }
+    .hero__button { font-size: var(--size-xl); }
+  }
+
+  /* ---- Project sections ---- */
+  .projects {
+    text-align: center;
+  }
+  .projects .section-lede {
+    margin-inline: auto;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: 3rem;
+    text-align: left;
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .grid--feature > :global(.card--feature) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1024px) {
+    .grid {
+      gap: 3rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .grid--three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+  }
+  .chip {
+    min-height: 40px;
+    padding: 0.35em 1.1em;
+    border-radius: var(--radius-pill);
+    font-size: var(--size-sm);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text-soft);
+    background: var(--surface-raised);
+    transition:
+      background-color var(--dur-fast),
+      color var(--dur-fast),
+      transform var(--dur-fast) var(--ease-snappy);
+  }
+  .chip:hover {
+    color: var(--accent-mango);
+    transform: translateY(-2px);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--accent-mango);
+    color: var(--on-accent);
+  }
+
+  /* ---- Work (values from work.css) ---- */
+  .work__list {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+  .work__card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .work__left {
+    flex-shrink: 0;
+  }
+  .work__name {
+    font-size: var(--size-lg);
+    color: var(--text-strong);
+    transition: color var(--dur-fast) ease;
+    line-height: 1.2;
+  }
+  .work__role {
+    display: block;
+    color: var(--text-soft);
+    font-size: 0.85em;
+    margin-top: 0.2rem;
+  }
+  .work__img {
+    width: 100%;
+    max-width: 20rem;
+    margin-top: 0.75rem;
+    aspect-ratio: 16 / 9;
+  }
+  .work__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .work__img--mono {
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-media);
+    background-color: var(--surface-raised);
+    border: 2px solid var(--accent-lime);
+  }
+  .work__img--mono span {
+    font-size: var(--size-5xl);
+    font-weight: var(--weight-black);
+    color: var(--accent-lime);
+    letter-spacing: var(--tracking-tight);
+  }
+  .work__date {
+    font-size: var(--size-sm);
+    color: var(--text-muted);
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .work__badge {
+    font-family: var(--font-body);
+    font-size: var(--size-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-pill);
+    padding: 0.1em 0.6em;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--accent-lime);
+    color: var(--accent-lime);
+  }
+  .work__description {
+    font-size: var(--size-sm);
+    color: var(--text-body);
+  }
+  .work__description :global(p + p) {
+    margin-top: 0.75rem;
+  }
+  .work__description :global(strong) {
+    color: inherit;
+    transition: color var(--dur-fast) ease;
+  }
+  @media (hover: hover) {
+    .work__card:hover .work__name,
+    .work__card:hover .work__date,
+    .work__card:hover .work__description :global(strong) {
+      color: var(--accent-lime);
+    }
+  }
+  @media (min-width: 475px) {
+    .work__description { font-size: var(--size-base); }
+    .work__date { font-size: var(--size-base); }
+  }
+  @media (min-width: 768px) {
+    .work__card {
+      flex-direction: row;
+      align-items: center;
+      gap: 2rem;
+    }
+    .work__left {
+      width: 20rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .work__left { width: 25rem; }
+    .work__img { max-width: 25rem; }
+    .work__name { font-size: var(--size-xl); }
+    .work__description { font-size: var(--size-lg); }
+  }
+
+  /* ---- About (values from about.css) ---- */
+  .about {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .about__content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .about__description {
+    font-size: var(--size-sm);
+    color: var(--text-body);
+  }
+  .about__hr {
+    border: none;
+    border-top: 1px solid var(--line);
+  }
+  .about__subtitle {
+    font-size: var(--size-sm);
+    color: var(--text-soft);
+  }
+  .about__tech {
+    display: grid;
+    gap: 0.9em;
+    padding-left: 1.4em;
+  }
+  .about__tech li {
+    font-size: var(--size-sm);
+    color: var(--text-muted);
+    list-style: none;
+    position: relative;
+    padding-left: 0.5em;
+  }
+  .about__tech li::before {
+    content: '';
+    position: absolute;
+    left: -1.1em;
+    top: 0.2em;
+    width: 0.85em;
+    height: 1.1em;
+    background: url('/mango.png') center / contain no-repeat;
+  }
+  .about__tech-k {
+    color: var(--text-soft);
+  }
+  .about__edu-detail {
+    font-size: 0.92em;
+  }
+  .about__img {
+    width: 100%;
+    max-width: 28.5rem;
+    margin-inline: auto;
+    align-self: center;
+  }
+  .about__img :global(img) {
+    width: 100%;
+  }
+  @media (min-width: 475px) {
+    .about__content { gap: 1.5rem; }
+    .about__description,
+    .about__subtitle,
+    .about__tech li { font-size: var(--size-base); }
+  }
+  @media (min-width: 768px) {
+    .about__tech {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .about {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4rem;
+    }
+    .about__content { flex: 1.4; }
+    .about__img { flex: 1; }
+    .about__description,
+    .about__subtitle,
+    .about__tech li { font-size: var(--size-lg); }
+    .about__tech { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 1280px) {
+    .about__content { gap: 2rem; }
+    .about__img { max-width: 36rem; }
+    .about__tech { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ---- Contact ---- */
+  .contact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.5rem;
+  }
+  .contact .section-lede {
+    margin-inline: auto;
+  }
+  .contact__btn {
+    background-color: var(--accent-lime);
+    padding: 0.75em 1.75em;
+    font-size: var(--size-lg);
+  }
+  @media (hover: hover) {
+    .contact__btn:hover {
+      background-color: var(--accent-mango);
+      box-shadow: var(--shadow-btn);
+    }
+  }
+</style>

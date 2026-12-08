@@ -1,0 +1,93 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+const { title, description = site.description, ogImage } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = ogImage ? new URL(ogImage, Astro.site).href : new URL('/og-default.png', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#181818" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/alpino-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/alpino-400.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Theme + JS flags before first paint (no flash). Re-applied after every view-transition swap. -->
+    <script is:inline>
+      (function () {
+        var apply = function (doc) {
+          var root = doc.documentElement;
+          root.classList.add('js');
+          try {
+            var t = localStorage.getItem('theme');
+            if (t === 'light') root.setAttribute('data-theme', 'light');
+            else root.removeAttribute('data-theme');
+          } catch (e) {}
+        };
+        apply(document);
+        document.addEventListener('astro:before-swap', function (e) {
+          apply(e.newDocument);
+        });
+      })();
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link btn btn--sm" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <a href="#main" class="btn btn--sm to-top" aria-label="Back to top" data-to-top>Top</a>
+
+    <script>
+      import { initSite } from '../scripts/site';
+      document.addEventListener('astro:page-load', initSite);
+    </script>
+
+    <style>
+      .to-top {
+        position: fixed;
+        right: 20px;
+        bottom: calc(20px + env(safe-area-inset-bottom));
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        translate: 0 12px;
+        transition:
+          opacity var(--dur-base) ease,
+          translate var(--dur-base) ease,
+          all var(--dur-base) var(--ease-snappy);
+      }
+      .to-top.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+        translate: 0 0;
+      }
+    </style>
+  </body>
+</html>

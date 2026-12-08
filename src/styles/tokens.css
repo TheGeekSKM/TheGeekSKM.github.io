@@ -1,0 +1,160 @@
+/* ==========================================================================
+   tokens.css: saimangipudi.dev design tokens
+   Every value here is carried over from the 2025 Vite site (styles/style.css,
+   components/*.css). Names were changed for clarity (the old --color-rose was
+   actually mango yellow and --color-indigo was lime green). The values were not.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Alpino';
+  src: url('/fonts/alpino-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alpino';
+  src: url('/fonts/alpino-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+/* Alpino ships no 600. The old CSS asked for 600 everywhere and browsers drew it
+   at 700, so 700 is the real "semibold" look of the site. */
+@font-face {
+  font-family: 'Alpino';
+  src: url('/fonts/alpino-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alpino';
+  src: url('/fonts/alpino-900.woff2') format('woff2');
+  font-weight: 800 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---- Palette (dark, default) ------------------------------------------ */
+  --bg: #181818;               /* old --color-dark */
+  --surface: #181818;          /* old --color-stone900: cards sit on the bg, separated by shadow */
+  --surface-raised: #262626;   /* old --color-stone800: card hover, tag base */
+  --text-strong: #f5f5f4;      /* old --color-light: headings */
+  --text-soft: #a3a3a3;        /* old --color-stone400: hero title, card body */
+  --text-muted: #525252;       /* old --color-stone600: nav links, labels, dates */
+  --text-body: #8a8a8a;        /* NEW: paragraph copy. #525252 on #181818 was 2.4:1; this is ~5.1:1 (WCAG AA) */
+  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 12v8M12 16h8' stroke='%23262626' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E"); /* NEW: flat repeating "+" grid for depth (no gradients/shadows) */
+  --line: #262626;             /* old --color-stone800: hr, nav divider */
+  --on-accent: #0c0a09;        /* button text */
+
+  --accent-mango: #eab308;     /* old --color-rose: primary accent, buttons, links */
+  --accent-mango-rgb: 234, 179, 8;
+  --accent-lime: #4ade80;      /* old --color-indigo: <strong>, hover, glow */
+  --accent-lime-rgb: 74, 222, 128;
+
+  /* ---- Tag pills -------------------------------------------------------- */
+  --pill-engine-bg: #222c37;   /* Unity / Unreal / Board Game (unchanged) */
+  --pill-engine-fg: #ffffff;
+  --pill-game-bg: var(--accent-lime);     /* game genre */
+  --pill-game-fg: var(--bg);
+  --pill-tool-bg: var(--accent-mango);    /* engines / tools / languages */
+  --pill-tool-fg: var(--on-accent);
+  --pill-tabletop-bg: transparent;        /* board games / TTRPG */
+  --pill-tabletop-fg: var(--accent-mango);
+  --pill-tabletop-border: var(--accent-mango);
+  --pill-vr-bg: transparent;              /* VR */
+  --pill-vr-fg: var(--accent-lime);
+  --pill-vr-border: var(--accent-lime);
+
+  /* ---- Typography ------------------------------------------------------- */
+  --font-display: 'Alpino', system-ui, sans-serif;
+  --font-body: 'Alpino', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;          /* replaces every old "600" */
+  --weight-black: 900;
+  --tracking-tight: -0.05em;   /* titles, buttons, nav */
+  --tracking-pill: 0.05em;     /* uppercase pills */
+  --leading-base: calc(1em + 0.5rem);
+  --leading-display: 0.9;
+
+  /* Size scale (unchanged values; --size-2xl was referenced but never defined before) */
+  --size-xxs: 0.5rem;
+  --size-xs: 0.75rem;
+  --size-sm: 0.875rem;
+  --size-base: 1rem;
+  --size-lg: 1.125rem;
+  --size-xl: 1.25rem;
+  --size-xxl: 1.5rem;
+  --size-2xl: 1.5rem;
+  --size-3xl: 1.875rem;
+  --size-4xl: 2.25rem;
+  --size-5xl: 3rem;
+  --size-6xl: 3.75rem;
+  --size-7xl: 4.5rem;
+  --size-8xl: 6rem;
+
+  /* ---- Shape, depth, motion -------------------------------------------- */
+  --radius-btn: 7px;
+  --radius-card: 12px;
+  --radius-media: 8px;
+  --radius-pill: 15px;
+  --shadow-card: 0 4px 8px rgba(0, 0, 0, 0.2), inset 0 0 15px rgba(0, 0, 0, 0.1);
+  --shadow-card-hover: 0 12px 24px rgba(0, 0, 0, 0.3), 0 8px 16px rgba(var(--accent-lime-rgb), 0.2),
+    0 0 30px -5px var(--accent-lime);
+  --shadow-media: 0 4px 10px rgba(0, 0, 0, 0.3);
+  --shadow-btn: 0 8px 15px rgba(var(--accent-mango-rgb), 0.45), 0 5px 5px rgba(var(--accent-mango-rgb), 0.35),
+    0 0 90px -12px var(--accent-mango);
+  --shadow-btn-hover: 0 2px 3px rgba(var(--accent-lime-rgb), 0.1), 0 6px 8px rgba(var(--accent-lime-rgb), 0.15),
+    0 12px 20px rgba(var(--accent-lime-rgb), 0.2), 0 20px 35px rgba(var(--accent-lime-rgb), 0.25),
+    0 0 120px -5px var(--accent-lime);
+  --shadow-btn-active: 0 1px 2px rgba(var(--accent-lime-rgb), 0.2), 0 3px 4px rgba(var(--accent-lime-rgb), 0.25),
+    0 6px 10px rgba(var(--accent-lime-rgb), 0.3), 0 0 90px -10px var(--accent-lime);
+  --media-tint: rgba(var(--accent-lime-rgb), 0.15);
+
+  --ease-snappy: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --dur-fast: 0.2s;
+  --dur-base: 0.3s;
+  --dur-card: 0.35s;
+  --dur-reveal: 0.6s;
+  --dur-blur-in: 0.7s;
+
+  /* ---- Layout ----------------------------------------------------------- */
+  --gutter: 0.5rem;
+  --section-gap: 5rem;
+  --prose-width: 70ch;
+
+  color-scheme: dark;
+}
+
+/* Light mode: the old palette, plus the missing surface override (cards used to stay dark) */
+:root[data-theme='light'] {
+  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 12v8M12 16h8' stroke='%23e7e5e4' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  --bg: #f5f5f4;
+  --surface: #ffffff;
+  --surface-raised: #e7e5e4;
+  --text-strong: #0c0a09;
+  --text-soft: #262626;
+  --text-muted: #44403c;
+  --text-body: #3f3f46;
+  --line: #d6d3d1;
+  --pill-engine-bg: #222c37;
+  --pill-game-fg: #0c0a09;
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --media-tint: rgba(var(--accent-lime-rgb), 0.1);
+  /* Mango on white fails contrast for body links; links use a darker mango */
+  --link: #a16207;
+  color-scheme: light;
+}
+
+/* Breakpoints (used as literal values in media queries):
+   xs 475px · sm 640px (large phone / small tablet) · md 768px (iPad portrait)
+   lg 1024px (iPad landscape / small laptop) · xl 1280px (desktop) · 2xl 1536px */
+@media (min-width: 1024px) {
+  :root {
+    --section-gap: 10rem;
+  }
+}

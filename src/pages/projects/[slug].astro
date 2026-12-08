@@ -1,0 +1,506 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { inlineMd } from '../../data/site';
+import { sortProjects } from '../../data/projects';
+
+export async function getStaticPaths() {
+  const all = sortProjects(await getCollection('projects', (p) => p.data.deepDivePublic));
+  return all.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prev: all[i - 1] ?? null,
+      next: all[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  prev: CollectionEntry<'projects'> | null;
+  next: CollectionEntry<'projects'> | null;
+}
+const { project, prev, next } = Astro.props;
+const { id, data } = project;
+const { Content, headings } = await render(project);
+const toc = headings.filter((h) => h.depth === 2);
+const backHref = data.section === 'shipped' ? '/#previous' : data.section === 'tools' ? '/#tools' : '/#current';
+const facts = [
+  ['Role', data.role],
+  ['Timeframe', data.timeframe],
+  ['Team', data.team],
+  ['Status', data.status],
+].filter(([, v]) => v) as [string, string][];
+---
+
+<Base title={data.title} description={`${data.hook} ${data.teaser.replace(/\*\*/g, '')}`} ogImage={data.cover.src}>
+  <article class="project container">
+    <a href={backHref} class="project__back">
+      <Icon name="arrow-left" /> Back to Portfolio
+    </a>
+
+    <header class="project__header">
+      <ul class="tags project__tags" aria-label="Tags">
+        {data.tags.map((t) => <li class={`tag tag--${t.kind}`}>{t.label}</li>)}
+      </ul>
+      <h1 class="project__title" transition:name={`title-${id}`}>{data.title}</h1>
+      <p class="project__hook">"{data.hook}"</p>
+    </header>
+
+    <div class="project__hero media-frame">
+      {
+        data.preview ? (
+          <video
+            class="project__hero-media"
+            autoplay
+            muted
+            loop
+            playsinline
+            poster={data.cover.src}
+            transition:name={`cover-${id}`}
+            data-hero-video
+          >
+            {data.preview.webm && <source src={data.preview.webm} type="video/webm" />}
+            {data.preview.mp4 && <source src={data.preview.mp4} type="video/mp4" />}
+          </video>
+        ) : (
+          <Image
+            src={data.cover}
+            alt={data.coverAlt}
+            widths={[640, 1024, 1600]}
+            sizes="(min-width: 1280px) 1200px, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="project__hero-media"
+            transition:name={`cover-${id}`}
+          />
+        )
+      }
+    </div>
+
+    <section class="facts" aria-label="Quick facts">
+      <dl class="facts__grid">
+        {
+          facts.map(([k, v]) => (
+            <div class="facts__item">
+              <dt class="mono">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+        {
+          data.stack.length > 0 && (
+            <div class="facts__item facts__item--wide">
+              <dt class="mono">Stack</dt>
+              <dd>
+                <ul class="facts__stack">
+                  {data.stack.map((s) => (
+                    <li>{s}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+      {
+        data.links.length > 0 && (
+          <div class="facts__ctas">
+            {data.links.map((l) => (
+              <a href={l.href} class="btn" target="_blank" rel="noopener">
+                {l.label}
+                <Icon name="external" />
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </section>
+
+    {
+      data.credits && (
+        <aside class="credits" aria-labelledby="credits-title">
+          <h2 id="credits-title" class="credits__title mono">
+            AI &amp; Credits
+          </h2>
+          <dl class="credits__list">
+            <div>
+              <dt>AI use</dt>
+              <dd set:html={inlineMd(data.credits.aiUse)} />
+            </div>
+            {data.credits.collaborators.length > 0 && (
+              <div>
+                <dt>Collaborators</dt>
+                <dd>{data.credits.collaborators.join(' · ')}</dd>
+              </div>
+            )}
+            {data.credits.inspiredBy.length > 0 && (
+              <div>
+                <dt>Inspired by</dt>
+                <dd>{data.credits.inspiredBy.join(' · ')}</dd>
+              </div>
+            )}
+            {data.credits.builtWith.length > 0 && (
+              <div>
+                <dt>Built with</dt>
+                <dd>{data.credits.builtWith.join(' · ')}</dd>
+              </div>
+            )}
+          </dl>
+        </aside>
+      )
+    }
+
+    <div class="project__layout">
+      {
+        toc.length > 2 && (
+          <nav class="toc" aria-label="On this page">
+            <p class="toc__label mono">On this page</p>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <div class="prose">
+        <p class="prose__lede" set:html={inlineMd(data.teaser)} />
+        <Content />
+      </div>
+    </div>
+
+    <nav class="pager" aria-label="More projects">
+      {
+        prev ? (
+          <a href={`/projects/${prev.id}`} class="pager__link pager__link--prev">
+            <span class="pager__dir mono">
+              <Icon name="arrow-left" /> Previous
+            </span>
+            <span class="pager__title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next ? (
+          <a href={`/projects/${next.id}`} class="pager__link pager__link--next">
+            <span class="pager__dir mono">
+              Next <Icon name="arrow-right" />
+            </span>
+            <span class="pager__title">{next.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+    <p class="project__home">
+      <a href={backHref} class="btn">Back to all projects</a>
+    </p>
+  </article>
+</Base>
+
+<script>
+  // Respect reduced motion for the hero loop
+  document.addEventListener('astro:page-load', () => {
+    const v = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+    if (v && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.removeAttribute('autoplay');
+      v.pause();
+    }
+  });
+</script>
+
+<style>
+  .project {
+    max-width: 1200px;
+  }
+  .project__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 44px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: var(--weight-bold);
+    font-size: var(--size-sm);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-tight);
+    transition: color var(--dur-fast), gap var(--dur-fast);
+  }
+  .project__back:hover {
+    color: var(--accent-mango);
+    gap: 0.8em;
+  }
+  .project__back :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .project__header {
+    text-align: center;
+    margin-block: 1.5rem 2rem;
+  }
+  .project__tags {
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .project__title {
+    font-size: var(--size-5xl);
+    color: var(--text-strong);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-tight);
+    font-weight: var(--weight-bold);
+    text-wrap: balance;
+  }
+  .project__hook {
+    font-size: var(--size-lg);
+    color: var(--text-soft);
+    max-width: 60ch;
+    margin: 1.25rem auto 0;
+    text-wrap: balance;
+  }
+  .project__hero {
+    aspect-ratio: 16 / 9;
+  }
+  .project__hero-media {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Quick facts */
+  .facts {
+    margin-top: 1.5rem;
+    background: var(--surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem;
+    display: grid;
+    gap: 1.25rem;
+    border: 1px solid var(--line);
+  }
+  .facts__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+  }
+  .facts__item dt {
+    font-size: var(--size-xs);
+    color: var(--accent-mango);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .facts__item dd {
+    margin: 0.2rem 0 0;
+    color: var(--text-strong);
+    font-size: var(--size-base);
+  }
+  .facts__item--wide {
+    grid-column: 1 / -1;
+  }
+  .facts__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin-top: 0.3rem;
+  }
+  .facts__stack li {
+    font-family: var(--font-mono);
+    font-size: var(--size-xs);
+    padding: 0.2em 0.6em;
+    border-radius: 6px;
+    background: var(--surface-raised);
+    color: var(--text-soft);
+  }
+  .facts__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .facts__ctas :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+  @media (min-width: 768px) {
+    .facts {
+      padding: 1.5rem 2rem;
+    }
+    .facts__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* AI & Credits */
+  .credits {
+    margin-top: 1rem;
+    border-radius: var(--radius-card);
+    padding: 1.25rem;
+    border: 1.5px dashed rgba(var(--accent-lime-rgb), 0.45);
+    background: rgba(var(--accent-lime-rgb), 0.04);
+  }
+  .credits__title {
+    font-size: var(--size-xs);
+    color: var(--accent-lime);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .credits__list {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .credits__list div {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .credits__list dt {
+    font-weight: var(--weight-bold);
+    color: var(--text-strong);
+    font-size: var(--size-sm);
+  }
+  .credits__list dd {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: var(--size-sm);
+  }
+  @media (min-width: 768px) {
+    .credits {
+      padding: 1.25rem 2rem;
+    }
+    .credits__list div {
+      grid-template-columns: 9rem 1fr;
+      gap: 1rem;
+    }
+  }
+
+  /* Body layout */
+  .project__layout {
+    margin-top: 3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .project__layout > * {
+    min-width: 0;
+  }
+  .toc {
+    font-size: var(--size-sm);
+  }
+  .toc__label {
+    color: var(--accent-mango);
+    font-size: var(--size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+  .toc ol {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.4rem;
+    color: var(--text-muted);
+  }
+  .toc a {
+    color: var(--text-soft);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--accent-mango);
+  }
+  @media (min-width: 1024px) {
+    .project__layout {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: 3.5rem;
+    }
+    .toc {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+    }
+  }
+  @media (max-width: 1023px) {
+    .toc {
+      border-left: 3px solid var(--line);
+      padding-left: 1rem;
+    }
+  }
+
+  /* Pager */
+  .pager {
+    margin-top: 5rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .pager__link {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    transition:
+      transform var(--dur-card) var(--ease-snappy),
+      box-shadow var(--dur-card) var(--ease-snappy),
+      background-color var(--dur-base);
+  }
+  .pager__link:hover {
+    transform: translateY(-5px);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .pager__link--next {
+    text-align: right;
+  }
+  .pager__dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: var(--size-xs);
+    color: var(--accent-mango);
+    text-transform: uppercase;
+  }
+  .pager__link--next .pager__dir {
+    justify-content: flex-end;
+  }
+  .pager__dir :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+  .pager__title {
+    color: var(--text-strong);
+    font-weight: var(--weight-bold);
+    font-size: var(--size-lg);
+  }
+  .pager__link:hover .pager__title {
+    color: var(--accent-lime);
+  }
+  @media (min-width: 640px) {
+    .pager {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .project__home {
+    text-align: center;
+    margin-top: 3rem;
+  }
+
+  @media (min-width: 1024px) {
+    .project__title {
+      font-size: var(--size-7xl);
+    }
+    .project__hook {
+      font-size: var(--size-xl);
+    }
+  }
+</style>

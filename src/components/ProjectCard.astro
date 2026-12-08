@@ -1,0 +1,280 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { inlineMd } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  variant?: 'default' | 'feature';
+  index?: number;
+}
+const { project, variant = 'default', index = 0 } = Astro.props;
+const { id, data } = project;
+const href = data.deepDivePublic ? `/projects/${id}` : undefined;
+const primary = data.links[0];
+const categories = [data.category, ...(data.tags.some((t) => t.kind === 'vr') ? ['vr'] : [])].join(' ');
+const sizes =
+  variant === 'feature'
+    ? '(min-width: 1280px) 720px, (min-width: 1024px) 560px, (min-width: 640px) 90vw, 100vw'
+    : '(min-width: 1280px) 400px, (min-width: 640px) 45vw, 100vw';
+---
+
+<article
+  class:list={['card', 'reveal', `card--${variant}`]}
+  data-category={categories}
+  data-preview-card={data.preview ? '' : undefined}
+  style={`--reveal-delay:${Math.min(index % 3, 2) * 0.1}s`}
+>
+  <div class="card__media-col">
+    <div class="media-frame media-frame--tint card__media" data-tilt>
+      {
+        href ? (
+          <a href={href} tabindex="-1" aria-hidden="true" class="card__media-link">
+            <Image
+              src={data.cover}
+              alt=""
+              widths={[480, 800, 1200, 1600]}
+              sizes={sizes}
+              class="blur-in card__img"
+              transition:name={`cover-${id}`}
+            />
+          </a>
+        ) : (
+          <Image src={data.cover} alt={data.coverAlt} widths={[480, 800, 1200, 1600]} sizes={sizes} class="blur-in card__img" />
+        )
+      }
+      {
+        data.preview && (
+          <video class="card__video" muted loop playsinline preload="none" aria-hidden="true" disablepictureinpicture>
+            {data.preview.webm && <source data-src={data.preview.webm} type="video/webm" />}
+            {data.preview.mp4 && <source data-src={data.preview.mp4} type="video/mp4" />}
+          </video>
+        )
+      }
+      {data.preview && (
+        <span class="card__play-hint" aria-hidden="true">
+          <Icon name="play" />
+        </span>
+      )}
+    </div>
+  </div>
+
+  <div class="card__body">
+    <ul class="tags card__tags" aria-label="Tags">
+      {data.tags.map((t) => <li class={`tag tag--${t.kind}`}>{t.label}</li>)}
+    </ul>
+    <h3 class="card__title">
+      {href ? <a href={href} transition:name={`title-${id}`}>{data.title}</a> : <span>{data.title}</span>}
+    </h3>
+    <p class="card__hook">"{data.hook}"</p>
+    <p class="card__teaser" set:html={inlineMd(data.teaser)} />
+    <div class="card__ctas">
+      {
+        primary && (
+          <a href={primary.href} target="_blank" rel="noopener" class="btn">
+            {primary.label}
+          </a>
+        )
+      }
+      {
+        href && (
+          <a href={href} class:list={['btn', { 'btn--ghost': !!primary }]}>
+            Read the Deep Dive
+            <Icon name="arrow-right" />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+    text-align: left;
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--dur-card) var(--ease-snappy),
+      box-shadow var(--dur-card) var(--ease-snappy),
+      background-color var(--dur-base) ease-out,
+      opacity var(--dur-reveal) ease-out;
+  }
+  .card[hidden] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-5px);
+      background-color: var(--surface-raised);
+      box-shadow: var(--shadow-card-hover);
+    }
+    .card:hover .card__title a,
+    .card:hover .card__title span {
+      color: var(--accent-lime);
+    }
+    .card:hover :global(.media-frame--tint)::after {
+      background-color: transparent;
+    }
+  }
+  .card:focus-within {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* media */
+  .card__media {
+    aspect-ratio: 16 / 9;
+    transform-style: preserve-3d;
+    transition: transform var(--dur-base) ease-out;
+    will-change: transform;
+  }
+  .card__media-link,
+  .card__media :global(img),
+  .card__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .card__media :global(img),
+  .card__video {
+    object-fit: contain; /* never crop: non-16:9 covers letterbox on the frame colour */
+  }
+  .card__video {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--dur-base) ease;
+    pointer-events: none;
+  }
+  .card:global(.is-playing) .card__video {
+    opacity: 1;
+  }
+  .card__play-hint {
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(24, 24, 24, 0.75);
+    color: var(--accent-lime);
+    transition: opacity var(--dur-base);
+  }
+  .card__play-hint :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+  .card:global(.is-playing) .card__play-hint {
+    opacity: 0;
+  }
+
+  /* text */
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .card__tags {
+    justify-content: center;
+    margin-block: 1rem 0.75rem;
+  }
+  .card__title {
+    font-size: var(--size-lg);
+    text-align: center;
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+  }
+  .card__title a,
+  .card__title span {
+    color: var(--text-strong);
+    text-decoration: none;
+    transition: color var(--dur-base) ease-out;
+  }
+  .card__title a:focus-visible {
+    color: var(--accent-lime);
+  }
+  .card__hook {
+    font-size: var(--size-sm);
+    color: var(--text-soft);
+    margin: 1rem 0;
+    line-height: 1.6;
+  }
+  .card__teaser {
+    font-size: var(--size-xs);
+    color: var(--text-soft);
+    font-style: italic;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+  .card__teaser :global(strong) {
+    font-style: normal;
+  }
+  .card__ctas {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 1.25rem;
+    padding-top: 0.5rem;
+  }
+  .card__ctas :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+
+  @media (min-width: 475px) {
+    .card__title { font-size: var(--size-xl); }
+    .card__hook { font-size: var(--size-base); }
+    .card__teaser { font-size: var(--size-sm); }
+  }
+  @media (min-width: 1024px) {
+    .card__teaser { font-size: var(--size-base); }
+  }
+  @media (min-width: 1280px) {
+    .card__title { font-size: var(--size-xxl); }
+    .card__hook { font-size: var(--size-lg); }
+  }
+
+  /* Feature variant: media + text side by side on large screens */
+  @media (min-width: 1024px) {
+    .card--feature {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 2.5rem;
+      padding: 2rem;
+    }
+    .card--feature .card__media-col {
+      flex: 1.15;
+      display: flex;
+      align-items: center;
+    }
+    .card--feature .card__media {
+      width: 100%;
+    }
+    .card--feature .card__body {
+      flex: 1;
+      justify-content: center;
+    }
+    .card--feature .card__tags {
+      justify-content: flex-start;
+      margin-top: 0;
+    }
+    .card--feature .card__title {
+      text-align: left;
+      font-size: var(--size-4xl);
+      line-height: 1;
+    }
+    .card--feature .card__ctas {
+      justify-content: flex-start;
+      margin-top: 0.5rem;
+    }
+  }
+</style>

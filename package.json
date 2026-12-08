@@ -1,19 +1,18 @@
 {
-  "name": "portfolio-website",
+  "name": "saimangipudi-dev",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "devDependencies": {
-    "prismjs": "^1.30.0",
-    "vite": "^5.4.14",
-    "vite-plugin-prismjs": "^0.0.11"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "media": "node scripts/media.mjs"
   },
   "dependencies": {
-    "fs": "^0.0.1-security"
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "astro": "^6.4.8",
+    "sharp": "^0.35.6"
   }
 }

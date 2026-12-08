@@ -22,7 +22,7 @@ body {
   font-family: var(--font-body);
   background-color: var(--bg);
   background-image: var(--bg-pattern);
-  background-size: 32px 32px;
+  background-size: 200px 200px;
   color: var(--text-strong);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
